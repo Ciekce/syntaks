@@ -35,10 +35,10 @@ use crate::stats;
 use crate::tunable;
 
 const SPREAD_ROAD_BONUS: i32 = 1 << 18;
-tunable!(SPREAD_FLAT_GAIN: i32 = 5627; range(0, 8192));
-tunable!(PLACEMENT_PENALTY: i32 = 78; range(-2048, 2048));
-tunable!(WALL_SMASH_BONUS: i32 = 4215; range(0, 8192));
-tunable!(KILLER_MOVE_BONUS: i32 = 16442; range(-32768, 32768));
+tunable!(SPREAD_FLAT_GAIN: i32 = 5579; range(0, 8192));
+tunable!(PLACEMENT_PENALTY: i32 = 257; range(-2048, 2048));
+tunable!(WALL_SMASH_BONUS: i32 = 4623; range(0, 8192));
+tunable!(KILLER_MOVE_BONUS: i32 = 16331; range(-32768, 32768));
 
 struct SpreadInfo {
     roads: Bitboard,
@@ -276,7 +276,30 @@ impl<'a> Movepicker<'a> {
     fn score_moves(&mut self) {
         self.scores.clear();
         for &mv in self.moves.iter() {
-            let mut score = self.history.score(mv);
+            let hist_score = {
+                tunable!(MOVEPICK_MAIN_HIST_ONLY_WEIGHT: i32 = 1006; range(0, 2048));
+                tunable!(MOVEPICK_MAIN_HIST_WEIGHT: i32 = 539; range(0, 2048));
+                tunable!(MOVEPICK_CAP_HIST_WEIGHT: i32 = 482; range(0, 2048));
+                tunable!(MOVEPICK_INFL_HIST_WEIGHT: i32 = 1118; range(0, 2048));
+                tunable!(MOVEPICK_CONT1_HIST_WEIGHT: i32 = 1015; range(0, 2048));
+
+                let mut hist_score = 0;
+
+                let main_hist = self.history.main_score(mv);
+                if let Some(capstone_hist) = self.history.capstone_score(mv) {
+                    hist_score += MOVEPICK_MAIN_HIST_WEIGHT * main_hist;
+                    hist_score += MOVEPICK_CAP_HIST_WEIGHT * capstone_hist;
+                } else {
+                    hist_score += MOVEPICK_MAIN_HIST_ONLY_WEIGHT * main_hist;
+                }
+
+                hist_score += MOVEPICK_INFL_HIST_WEIGHT * self.history.influence_score(mv);
+                hist_score += MOVEPICK_CONT1_HIST_WEIGHT * self.history.cont_score(mv);
+
+                hist_score / 1024
+            };
+
+            let mut score = hist_score;
 
             if self.killers.killers[1] == Some(mv) {
                 score += KILLER_MOVE_BONUS;

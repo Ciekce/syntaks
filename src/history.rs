@@ -24,7 +24,7 @@
 use crate::bitboard::Bitboard;
 use crate::core::{Color, Direction, Square};
 use crate::takmove::Move;
-use crate::{core::PieceType, position::Position};
+use crate::{core::PieceType, position::Position, tunable};
 use std::cell::Cell;
 use std::ops::Index;
 
@@ -294,31 +294,49 @@ pub struct HistorySlice<'a> {
 }
 
 impl<'a> HistorySlice<'a> {
-    pub fn score(&self, mv: Move) -> i32 {
-        let mut res = self.hist[mv].get();
-        if let Some(capstone_hist) = self.capstone_hist {
-            res = (res + capstone_hist[mv].get()) / 2;
-        }
+    #[must_use]
+    pub fn main_score(&self, mv: Move) -> i32 {
+        self.hist[mv].get()
+    }
+
+    #[must_use]
+    pub fn capstone_score(&self, mv: Move) -> Option<i32> {
+        self.capstone_hist.map(|capstone_hist| capstone_hist[mv].get())
+    }
+
+    pub fn influence_score(&self, mv: Move) -> i32 {
         if !mv.is_spread() {
-            res += self.influence[mv.sq().idx()].get();
+            self.influence[mv.sq().idx()].get()
+        } else {
+            0
         }
+    }
+
+    pub fn cont_score(&self, mv: Move) -> i32 {
         if let Some(conthist) = self.conthist {
-            res += conthist[mv].get();
+            conthist[mv].get()
+        } else {
+            0
         }
-        res
     }
 
     pub fn update(&self, mv: Move, bonus: i32) {
+        tunable!(MAIN_HIST_UPDATE_WEIGHT: i32 = 1034; range(0, 2048));
+        tunable!(CAP_HIST_UPDATE_WEIGHT: i32 = 1160; range(0, 2048));
+        tunable!(INFL_HIST_UPDATE_WEIGHT: i32 = 981; range(0, 2048));
+        tunable!(CONT1_HIST_UPDATE_WEIGHT: i32 = 1073; range(0, 2048));
+
         let bonus = bonus.clamp(-History::MAX_BONUS, History::MAX_BONUS);
-        self.hist[mv].update(bonus);
+
+        self.hist[mv].update(bonus * MAIN_HIST_UPDATE_WEIGHT / 1024);
         if let Some(capstone_hist) = self.capstone_hist {
-            capstone_hist[mv].update(bonus);
+            capstone_hist[mv].update(bonus * CAP_HIST_UPDATE_WEIGHT / 1024);
         }
         if !mv.is_spread() {
-            self.influence[mv.sq().idx()].update(bonus);
+            self.influence[mv.sq().idx()].update(bonus * INFL_HIST_UPDATE_WEIGHT / 1024);
         }
         if let Some(conthist) = self.conthist {
-            conthist[mv].update(bonus);
+            conthist[mv].update(bonus * CONT1_HIST_UPDATE_WEIGHT / 1024);
         }
     }
 }
