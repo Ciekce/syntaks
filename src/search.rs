@@ -345,7 +345,7 @@ fn search<NT: NodeType>(
         && depth >= 3
         && (tt_move.is_none() || (tt_hit && tt_entry.depth + 2 < depth))
     {
-        depth -= 1;
+        depth -= 1 + i32::from(!tt_hit);
     }
 
     let raw_eval = if tt_hit {
