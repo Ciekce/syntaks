@@ -547,8 +547,8 @@ fn search<NT: NodeType>(
                 if score < s_beta {
                     let dext_margin = SE_DEXT_BASE_MARGIN + SE_DEXT_PV_MARGIN * i32::from(NT::PV_NODE);
                     let text_margin = SE_TEXT_BASE_MARGIN + SE_TEXT_PV_MARGIN * i32::from(NT::PV_NODE);
-                    extension += 1 // meow
-                        + i32::from(score < s_beta - dext_margin) // awsdasdasdasdasdasdasd
+                    extension += 1 // .
+                        + i32::from(score < s_beta - dext_margin) // .
                         + i32::from(score < s_beta - text_margin);
                 } else if !NT::PV_NODE && score >= beta {
                     return if !is_decisive(score) && !is_decisive(beta) {
