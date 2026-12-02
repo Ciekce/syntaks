@@ -35,7 +35,8 @@ use std::sync::atomic::AtomicBool;
 pub const TOTAL_FLATS: u8 = 30;
 pub const TOTAL_CAPS: u8 = 1;
 
-pub static DOUBLE_BLACK_STACK: AtomicBool = AtomicBool::new(false);
+pub const DEFAULT_DOUBLE_BLACK_STACK: bool = false;
+pub static DOUBLE_BLACK_STACK: AtomicBool = AtomicBool::new(DEFAULT_DOUBLE_BLACK_STACK);
 
 #[derive(Copy, Clone, Eq, PartialEq, Debug, Default)]
 struct Keys {
