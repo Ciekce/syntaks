@@ -21,13 +21,24 @@
  * SOFTWARE.
  */
 
-use crate::core::{Direction, PieceType, Square};
+use crate::bitboard::Bitboard;
+use crate::core::{Color, Direction, PieceType, Square};
 use crate::hits::find_hits;
 use crate::position::Position;
 use crate::takmove::Move;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+pub const DEFAULT_NO_EDGE: bool = false;
+pub static NO_EDGE: AtomicBool = AtomicBool::new(DEFAULT_NO_EDGE);
 
 fn generate_starting_moves(dst: &mut Vec<Move>, pos: &Position) {
-    for sq in !pos.occ() {
+    let allowed = if pos.stm() == Color::White && NO_EDGE.load(Ordering::Relaxed) {
+        !pos.occ() & !Bitboard::EDGE
+    } else {
+        !pos.occ()
+    };
+
+    for sq in allowed {
         dst.push(Move::placement(PieceType::Flat, sq));
     }
 }

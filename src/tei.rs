@@ -20,9 +20,11 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+
 use crate::core::Color;
 use crate::eval::static_eval_once;
 use crate::limit::{Limits, MAX_MOVE_OVERHEAD_MS};
+use crate::movegen::{DEFAULT_NO_EDGE, NO_EDGE};
 use crate::perft::{perft, split_perft};
 use crate::position::*;
 use crate::search::{MAX_THREADS, Searcher};
@@ -78,7 +80,6 @@ pub struct TeiOptions {
     pub show_curr_move: bool,
     pub silent: bool,
     pub move_overhead_ms: u64,
-    pub double_black_stack: bool,
 }
 
 impl Default for TeiOptions {
@@ -91,7 +92,6 @@ impl Default for TeiOptions {
             show_curr_move: false,
             silent: false,
             move_overhead_ms: 10,
-            double_black_stack: false,
         }
     }
 }
@@ -212,7 +212,11 @@ impl TeiHandler {
             "option name MoveOverhead type spin default {} min 0 max {}",
             default_options.move_overhead_ms, MAX_MOVE_OVERHEAD_MS
         );
-        println!("option name DoubleBlackStack type check default false");
+        println!(
+            "option name DoubleBlackStack type check default {}",
+            DEFAULT_DOUBLE_BLACK_STACK
+        );
+        println!("option name NoEdge type check default {}", DEFAULT_NO_EDGE);
 
         #[cfg(feature = "tune")]
         for tunable in self.param_handler.tunables() {
@@ -379,6 +383,11 @@ impl TeiHandler {
             "doubleblackstack" => {
                 if let Ok(double_black_stack) = value.parse::<bool>() {
                     DOUBLE_BLACK_STACK.store(double_black_stack, Ordering::Relaxed);
+                }
+            }
+            "noedge" => {
+                if let Ok(no_edge) = value.parse::<bool>() {
+                    NO_EDGE.store(no_edge, Ordering::Relaxed);
                 }
             }
             #[cfg(feature = "tune")]

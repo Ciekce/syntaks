@@ -59,6 +59,11 @@ impl Bitboard {
     pub const LEFT_EDGE: Self = Self::from_raw(0x41041041);
     pub const RIGHT_EDGE: Self = Self::from_raw(0x820820820);
 
+    pub const EDGE: Self = Self::UPPER_EDGE
+        .or(Self::LOWER_EDGE)
+        .or(Self::LEFT_EDGE)
+        .or(Self::RIGHT_EDGE);
+
     pub const EDGES: [Self; 4] = [Self::UPPER_EDGE, Self::LOWER_EDGE, Self::LEFT_EDGE, Self::RIGHT_EDGE];
 
     #[must_use]
