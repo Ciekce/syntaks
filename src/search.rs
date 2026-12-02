@@ -557,7 +557,7 @@ fn search<NT: NodeType>(
                         score
                     };
                 } else if tt_entry.score >= beta {
-                    extension -= 1;
+                    extension -= 2;
                 } else if expected_cutnode {
                     extension -= 1;
                 }
