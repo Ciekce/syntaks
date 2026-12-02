@@ -521,7 +521,7 @@ fn search<NT: NodeType>(
 
         if !NT::ROOT_NODE && Some(mv) == tt_move && excluded.is_none() {
             #[allow(clippy::if_same_then_else)]
-            if depth >= 5
+            if depth >= 4 + i32::from(ttpv)
                 && tt_entry.depth >= depth - 3
                 && tt_entry.flag != Some(TtFlag::UpperBound)
                 && !is_decisive(tt_entry.score)
